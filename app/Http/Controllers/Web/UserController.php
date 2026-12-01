@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Models\Role;
 
@@ -22,7 +23,7 @@ class UserController extends Controller implements HasMiddleware
             new Middleware(PermissionMiddleware::using('user-view'), only: ['index', 'show']),
             new Middleware(PermissionMiddleware::using('user-create'), only: ['create', 'store']),
             new Middleware(PermissionMiddleware::using('user-update'), only: ['edit', 'update']),
-            new Middleware(PermissionMiddleware::using('user-delete'), only: ['destroy']),
+            new Middleware(PermissionMiddleware::using('user-delete'), only: ['destroy', 'bulkDestroy']),
         ];
     }
 
@@ -131,6 +132,44 @@ class UserController extends Controller implements HasMiddleware
             return redirect()->route('app.user.index')->with('success', 'User deleted successfully.');
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Failed to delete user, ' . $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Remove multiple users from storage.
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|exists:users,id',
+        ]);
+
+        $authId = Auth::id();
+        $ids = collect($validated['ids'])
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->reject(fn ($id) => $id === $authId)
+            ->values();
+
+        if ($ids->isEmpty()) {
+            return back()->with('error', 'You cannot delete your own account.');
+        }
+
+        try {
+            $deletedCount = DB::transaction(function () use ($ids) {
+                return User::whereIn('id', $ids)->delete();
+            });
+
+            $skippedSelf = count($validated['ids']) !== $ids->count();
+            $message = "{$deletedCount} user(s) deleted successfully.";
+            if ($skippedSelf) {
+                $message .= ' Your own account was skipped.';
+            }
+
+            return redirect()->route('app.user.index')->with('success', $message);
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Failed to delete selected users, ' . $e->getMessage()]);
         }
     }
 }

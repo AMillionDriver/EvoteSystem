@@ -17,14 +17,33 @@
 
         <div class="col-md-12">
             <div class="card shadow mb-4">
-                <div class="card-header py-3">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
                     <h6 class="m-0 font-weight-bold text-primary">User</h6>
+                    @can('user-delete')
+                        <div id="bulkActionBar" class="d-none align-items-center">
+                            <span class="badge badge-primary mr-2 py-1 px-2">
+                                <span id="selectedCount">0</span> selected
+                            </span>
+                            <button type="button" id="bulkClearBtn" class="btn btn-outline-secondary btn-sm mr-2">
+                                Clear
+                            </button>
+                            <button type="button" id="bulkDeleteTrigger" class="btn btn-danger btn-sm"
+                                data-toggle="modal" data-target="#bulkDeleteModal">
+                                <i class="fas fa-trash-alt mr-1"></i> Delete Selected
+                            </button>
+                        </div>
+                    @endcan
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
                             <thead>
                                 <tr>
+                                    @can('user-delete')
+                                        <th class="text-center bulk-select-col" width="40">
+                                            <input type="checkbox" id="selectAll" aria-label="Select all users">
+                                        </th>
+                                    @endcan
                                     <th>Name</th>
                                     <th>Role</th>
                                     <th>Action</th>
@@ -34,8 +53,15 @@
                             <tbody>
                                 @foreach ($users as $user)
                                     <tr>
+                                        @can('user-delete')
+                                            <td class="text-center align-middle">
+                                                <input type="checkbox" class="row-checkbox" value="{{ $user->id }}"
+                                                    aria-label="Select user {{ $user->email }}"
+                                                    {{ $user->id === Auth::id() ? 'disabled' : '' }}>
+                                            </td>
+                                        @endcan
                                         <td>{{ $user->email }}</td>
-                                        <td>{{ $user->roles->first()->name }}</td>
+                                        <td>{{ $user->roles->first()?->name ?? '-' }}</td>
                                         <td>
 
                                             @can('user-update')
@@ -63,12 +89,19 @@
             </div>
         </div>
     </div>
+    @can('user-delete')
+        @include('includes.bulk-delete-modal', [
+            'action' => route('app.user.bulk-destroy'),
+            'entityLabel' => 'user(s)',
+        ])
+    @endcan
 @endsection
 
 @section('scripts')
+    @include('includes.bulk-delete-script')
     <script>
         $(document).ready(function() {
-            $('#dataTable').DataTable();
+            initBulkSelectDataTable('#dataTable');
         });
     </script>
 @endsection

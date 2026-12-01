@@ -14,6 +14,20 @@ class RolePermissionSeeder extends Seeder
             'view',
         ],
 
+        'candidate' => [
+            'view',
+            'create',
+            'update',
+            'delete',
+        ],
+
+        'voter' => [
+            'view',
+            'create',
+            'update',
+            'delete',
+        ],
+
         'user' => [
             'view',
             'create',
@@ -46,5 +60,10 @@ class RolePermissionSeeder extends Seeder
             'name' => 'admin',
             'guard_name' => 'web',
         ])->givePermissionTo(Permission::all());
+
+        Role::firstOrCreate([
+            'name' => 'voter',
+            'guard_name' => 'web',
+        ])->givePermissionTo('dashboard-view');
     }
 }
