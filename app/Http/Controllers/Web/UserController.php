@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Models\Role;
@@ -32,7 +33,9 @@ class UserController extends Controller implements HasMiddleware
      */
     public function index()
     {
-        $users = User::all();
+        $users = Cache::remember('users.all', now()->addMinutes(5), function () {
+            return User::with('roles')->get();
+        });
 
         return view('pages.app.user.index', compact('users'));
     }
@@ -60,6 +63,7 @@ class UserController extends Controller implements HasMiddleware
             ]);
 
             $user->assignRole($request->role);
+            Cache::forget('users.all');
 
             return redirect()->route('app.user.index')->with('success', 'User created successfully.');
         } catch (\Exception $e) {
@@ -72,7 +76,7 @@ class UserController extends Controller implements HasMiddleware
      */
     public function show(string $id)
     {
-        $user = User::find($id);
+        $user = User::with(['roles', 'voter'])->findOrFail($id);
 
         return view('pages.app.user.show', compact('user'));
     }
@@ -82,7 +86,7 @@ class UserController extends Controller implements HasMiddleware
      */
     public function edit(string $id)
     {
-        $user = User::find($id);
+        $user = User::findOrFail($id);
 
         $roles = Role::all();
 
@@ -95,7 +99,7 @@ class UserController extends Controller implements HasMiddleware
     public function update(UserUpdateRequest $request, string $id)
     {
         try {
-            $user = User::find($id);
+            $user = User::findOrFail($id);
 
             if ($user->id === Auth::user()->id) {
                 return back()->with(['error' => 'You cannot update your own account.']);
@@ -108,6 +112,8 @@ class UserController extends Controller implements HasMiddleware
             ]);
 
             $user->syncRoles($request->role);
+            Cache::forget('users.all');
+            Cache::forget('voters.all');
 
             return redirect()->route('app.user.index')->with('success', 'User updated successfully.');
         } catch (\Exception $e) {
@@ -128,6 +134,8 @@ class UserController extends Controller implements HasMiddleware
             }
 
             $user->delete();
+            Cache::forget('users.all');
+            Cache::forget('voters.all');
 
             return redirect()->route('app.user.index')->with('success', 'User deleted successfully.');
         } catch (\Exception $e) {
@@ -160,6 +168,8 @@ class UserController extends Controller implements HasMiddleware
             $deletedCount = DB::transaction(function () use ($ids) {
                 return User::whereIn('id', $ids)->delete();
             });
+            Cache::forget('users.all');
+            Cache::forget('voters.all');
 
             $skippedSelf = count($validated['ids']) !== $ids->count();
             $message = "{$deletedCount} user(s) deleted successfully.";

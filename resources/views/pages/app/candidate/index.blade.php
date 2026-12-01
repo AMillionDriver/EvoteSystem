@@ -114,7 +114,7 @@
 
 @section('scripts')
     @include('includes.bulk-delete-script')
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         $(document).ready(function() {
             const sortOrderColIndex = $('#dataTable thead th.bulk-select-col').length > 0 ? 7 : 6;
             initBulkSelectDataTable('#dataTable', {

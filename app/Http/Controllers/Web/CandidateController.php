@@ -9,6 +9,7 @@ use App\Models\Candidate;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Spatie\Permission\Middleware\PermissionMiddleware;
@@ -30,7 +31,9 @@ class CandidateController extends Controller implements HasMiddleware
      */
     public function index()
     {
-        $candidates = Candidate::orderBy('sort_order')->get();
+        $candidates = Cache::remember('candidates.all', now()->addMinutes(10), function () {
+            return Candidate::orderBy('sort_order')->get();
+        });
 
         return view('pages.app.candidate.index', compact('candidates'));
     }
@@ -71,6 +74,7 @@ class CandidateController extends Controller implements HasMiddleware
 
                 $this->normalizeSortOrders();
             });
+            Cache::forget('candidates.all');
 
             return redirect()->route('app.candidate.index')->with('success', 'Candidate created successfully.');
         } catch (\Exception $exception) {
@@ -136,6 +140,7 @@ class CandidateController extends Controller implements HasMiddleware
 
                 $this->normalizeSortOrders();
             });
+            Cache::forget('candidates.all');
 
             return redirect()->route('app.candidate.index')->with('success', 'Candidate updated successfully.');
         } catch (\Exception $exception) {
@@ -157,6 +162,7 @@ class CandidateController extends Controller implements HasMiddleware
 
                 $this->normalizeSortOrders();
             });
+            Cache::forget('candidates.all');
 
             return redirect()->route('app.candidate.index')->with('success', 'Candidate deleted successfully.');
         } catch (\Exception $e) {
@@ -181,6 +187,7 @@ class CandidateController extends Controller implements HasMiddleware
 
                 return $count;
             });
+            Cache::forget('candidates.all');
 
             return redirect()->route('app.candidate.index')->with('success', "{$deletedCount} candidate(s) deleted successfully.");
         } catch (\Exception $e) {

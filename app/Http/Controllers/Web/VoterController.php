@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 
@@ -30,7 +31,9 @@ class VoterController extends Controller implements HasMiddleware
      */
     public function index()
     {
-        $voters = Voter::with('user')->get();
+        $voters = Cache::remember('voters.all', now()->addMinutes(5), function () {
+            return Voter::with('user')->get();
+        });
 
         return view('pages.app.voter.index', compact('voters'));
     }
@@ -59,6 +62,8 @@ class VoterController extends Controller implements HasMiddleware
             $user->voter()->create([
                 'name' => $request->name,
             ]);
+            Cache::forget('voters.all');
+            Cache::forget('users.all');
 
             return redirect()->route('app.voter.index')->with('success', 'Voter created successfully.');
         } catch (\Exception $e) {
@@ -108,6 +113,8 @@ class VoterController extends Controller implements HasMiddleware
             $voter->update([
                 'name' => $request->name,
             ]);
+            Cache::forget('voters.all');
+            Cache::forget('users.all');
 
             return redirect()->route('app.voter.index')->with('success', 'Voter updated successfully.');
         } catch (\Exception $e) {
@@ -123,6 +130,8 @@ class VoterController extends Controller implements HasMiddleware
         try {
             $voter = Voter::with('user')->findOrFail($id);
             $voter->user->delete();
+            Cache::forget('voters.all');
+            Cache::forget('users.all');
 
             return redirect()->route('app.voter.index')->with('success', 'Voter deleted successfully.');
         } catch (\Exception $e) {
@@ -159,6 +168,9 @@ class VoterController extends Controller implements HasMiddleware
             if ($deletedCount === 0) {
                 return back()->with('error', 'No eligible voters were deleted.');
             }
+
+            Cache::forget('voters.all');
+            Cache::forget('users.all');
 
             return redirect()->route('app.voter.index')->with('success', "{$deletedCount} voter(s) deleted successfully.");
         } catch (\Exception $e) {

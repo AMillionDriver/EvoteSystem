@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
 
@@ -29,14 +29,21 @@
         <!-- Outer Row -->
         <div class="row justify-content-center">
 
-            <div class="col-lg-6 col-md-8">
+            <div class="col-xl-10 col-lg-11 col-md-9">
 
                 <div class="card o-hidden border-0 shadow-lg my-5">
                     <div class="card-body p-0">
                         <!-- Nested Row within Card Body -->
-                        <div class="row">
-                            <div class="col-12">
-                                <div class="p-5">
+                        <div class="row no-gutters">
+                            <div class="col-lg-5 d-none d-lg-flex flex-column justify-content-center align-items-center bg-gradient-primary text-white p-5 text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-vote-yea fa-4x"></i>
+                                </div>
+                                <h2 class="h4 font-weight-bold mb-2">{{ __('auth_ui.brand_name') }}</h2>
+                                <p class="small mb-0 text-white-50">{{ __('auth_ui.brand_tagline') }}</p>
+                            </div>
+                            <div class="col-lg-7">
+                                <div class="p-4 p-sm-5">
                                     @yield('content')
                                 </div>
                             </div>
@@ -60,6 +67,7 @@
     <!-- Custom scripts for all pages-->
     <script src="{{ asset('assets/js/sb-admin-2.min.js') }}"></script>
 
+    @stack('scripts')
 </body>
 
 </html>

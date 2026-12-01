@@ -99,7 +99,7 @@
 
 @section('scripts')
     @include('includes.bulk-delete-script')
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         $(document).ready(function() {
             initBulkSelectDataTable('#dataTable');
         });

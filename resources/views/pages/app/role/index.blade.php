@@ -66,7 +66,7 @@
 @endsection
 
 @section('scripts')
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         $(document).ready(function() {
             $('#dataTable').DataTable();
         });

@@ -66,7 +66,7 @@ class RoleController extends Controller implements HasMiddleware
      */
     public function show(string $id)
     {
-        $role = Role::find($id);
+        $role = Role::findOrFail($id);
 
         return view('pages.app.role.show', compact('role'));
     }
@@ -76,7 +76,7 @@ class RoleController extends Controller implements HasMiddleware
      */
     public function edit(string $id)
     {
-        $role = Role::find($id);
+        $role = Role::findOrFail($id);
 
         $permissions = Permission::all();
 

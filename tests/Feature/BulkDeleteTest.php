@@ -37,6 +37,7 @@ class BulkDeleteTest extends TestCase
             'voter-delete',
             'candidate-view',
             'candidate-delete',
+            'role-view',
         ];
 
         foreach ($permissions as $permission) {
@@ -59,6 +60,26 @@ class BulkDeleteTest extends TestCase
         $response->assertDontSee('SB Admin Pro');
         $response->assertDontSee('Upgrade to Pro!');
         $response->assertSee('id="sidebarToggle"', false);
+    }
+
+    public function test_user_show_renders_user_and_returns_404_for_missing_or_invalid_id(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('app.user.show', $this->admin->id))
+            ->assertOk()
+            ->assertSee($this->admin->email);
+
+        $this->actingAs($this->admin)
+            ->get(route('app.user.show', 999999))
+            ->assertNotFound();
+
+        $this->actingAs($this->admin)
+            ->get('/app/user/not-a-number')
+            ->assertNotFound();
+
+        $this->actingAs($this->admin)
+            ->get('/app/role/999999')
+            ->assertNotFound();
     }
 
     public function test_user_bulk_destroy_deletes_selected_users_and_skips_self(): void

@@ -16,18 +16,28 @@ Route::group(['prefix' => 'app', 'as' => 'app.', 'middleware' => 'auth'], functi
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::delete('candidate/bulk-destroy', [CandidateController::class, 'bulkDestroy'])->name('candidate.bulk-destroy');
-    Route::resource('candidate', CandidateController::class);
+    Route::resource('candidate', CandidateController::class)->whereNumber('candidate');
 
     Route::delete('voter/bulk-destroy', [VoterController::class, 'bulkDestroy'])->name('voter.bulk-destroy');
-    Route::resource('voter', VoterController::class);
+    Route::resource('voter', VoterController::class)->whereNumber('voter');
 
-    Route::resource('role', RoleController::class);
+    Route::resource('role', RoleController::class)->whereNumber('role');
 
     Route::delete('user/bulk-destroy', [UserController::class, 'bulkDestroy'])->name('user.bulk-destroy');
-    Route::resource('user', UserController::class);
+    Route::resource('user', UserController::class)->whereNumber('user');
 });
 
+Route::get('/locale/{locale}', function (string $locale) {
+    if (in_array($locale, ['en', 'id'], true)) {
+        session(['locale' => $locale]);
+    }
+
+    return back();
+})->whereIn('locale', ['en', 'id'])->name('locale.switch');
+
 Route::get('/login', [LoginController::class, 'index'])->name('login');
-Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+Route::post('/login', [LoginController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('login.store');
 
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');

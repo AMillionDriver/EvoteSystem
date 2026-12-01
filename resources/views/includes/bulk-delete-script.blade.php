@@ -1,4 +1,4 @@
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     function initBulkSelectDataTable(tableSelector, options = {}) {
         const $table = $(tableSelector);
         const hasSelectCol = $table.find('thead th.bulk-select-col').length > 0;
