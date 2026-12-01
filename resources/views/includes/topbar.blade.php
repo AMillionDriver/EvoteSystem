@@ -7,7 +7,19 @@
 
 
     <!-- Topbar Navbar -->
-    <ul class="navbar-nav ml-auto">
+    <ul class="navbar-nav ml-auto align-items-center">
+        <!-- Language Switcher -->
+        <li class="nav-item mr-2">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Language switcher">
+                <a href="{{ route('locale.switch', 'en') }}"
+                    class="btn {{ app()->getLocale() === 'en' ? 'btn-primary' : 'btn-outline-secondary' }}">EN</a>
+                <a href="{{ route('locale.switch', 'id') }}"
+                    class="btn {{ app()->getLocale() === 'id' ? 'btn-primary' : 'btn-outline-secondary' }}">ID</a>
+            </div>
+        </li>
+
+        <div class="topbar-divider d-none d-sm-block"></div>
+
         <!-- Nav Item - User Information -->
         <li class="nav-item dropdown no-arrow">
             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown"
@@ -20,7 +32,7 @@
             <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
                 <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
                     <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
-                    Logout
+                    {{ __('app.topbar.logout') }}
                 </a>
             </div>
         </li>

@@ -1,0 +1,71 @@
+<?php
+
+return [
+    'brand' => 'Voter Manager',
+    'menu' => [
+        'dashboard' => 'Dashboard',
+        'candidate' => 'Candidate',
+        'voter' => 'Voter',
+        'user_management' => 'User Management',
+        'user' => 'User',
+        'role' => 'Role',
+    ],
+    'topbar' => [
+        'logout' => 'Logout',
+        'logout_title' => 'Ready to Leave?',
+        'logout_body' => 'Select "Logout" below if you are ready to end your current session.',
+        'cancel' => 'Cancel',
+    ],
+    'actions' => [
+        'edit' => 'Edit',
+        'show' => 'Show',
+        'delete' => 'Delete',
+        'clear' => 'Clear',
+        'selected' => 'selected',
+        'delete_selected' => 'Delete Selected',
+        'confirm_bulk_title' => 'Confirm Bulk Delete',
+        'confirm_bulk_body' => 'Are you sure you want to delete :count selected :entity? This action cannot be undone.',
+    ],
+    'entities' => [
+        'users' => 'user(s)',
+        'voters' => 'voter(s)',
+        'candidates' => 'candidate(s)',
+    ],
+    'dashboard' => [
+        'title' => 'Dashboard',
+    ],
+    'user' => [
+        'title' => 'User',
+        'add' => 'Add User',
+        'col_name' => 'Name',
+        'col_role' => 'Role',
+        'col_action' => 'Action',
+    ],
+    'voter' => [
+        'title' => 'Voter',
+        'add' => 'Add Voter',
+        'col_name' => 'Name',
+        'col_email' => 'Email',
+        'col_action' => 'Action',
+    ],
+    'candidate' => [
+        'title' => 'Candidate',
+        'add' => 'Add Candidate',
+        'col_name' => 'Name',
+        'col_image' => 'Image',
+        'col_chairman' => 'Chairman',
+        'col_vice_chairman' => 'Vice Chairman',
+        'col_vision' => 'Vision',
+        'col_mission' => 'Mission',
+        'col_sort_order' => 'Sort Order',
+        'col_action' => 'Action',
+    ],
+    'role' => [
+        'title' => 'Role',
+        'add' => 'Add Role',
+        'col_name' => 'Name',
+        'col_permission' => 'Permission',
+        'col_action' => 'Action',
+        'permission_suffix' => 'Permission',
+    ],
+];

@@ -43,14 +43,47 @@ class SecurityEnforcementTest extends TestCase
 
     public function test_login_page_supports_indonesian_locale_switch(): void
     {
-        $this->from(route('login'))
-            ->get(route('locale.switch', 'id'))
-            ->assertRedirect(route('login'));
+        $switchResponse = $this->from(route('login'))
+            ->get(route('locale.switch', 'id'));
+
+        $switchResponse->assertRedirect(route('login'));
+        $switchResponse->assertCookie('app_locale', 'id');
 
         $response = $this->get(route('login'));
         $response->assertOk();
         $response->assertSee('Masuk ke Akun');
         $response->assertSee('Ingat Saya');
+    }
+
+    public function test_authenticated_topbar_and_app_pages_reflect_locale_cookie(): void
+    {
+        $user = User::create([
+            'email' => 'i18n_' . \Illuminate\Support\Str::random(8) . '@example.com',
+            'password' => bcrypt('secret123'),
+        ]);
+        \Spatie\Permission\Models\Permission::findOrCreate('dashboard-view', 'web');
+        \Spatie\Permission\Models\Permission::findOrCreate('user-view', 'web');
+        $role = \Spatie\Permission\Models\Role::findOrCreate('test-i18n-admin', 'web');
+        $role->syncPermissions(['dashboard-view', 'user-view']);
+        $user->assignRole($role);
+
+        $dashResponse = $this->actingAs($user)
+            ->withCookie('app_locale', 'id')
+            ->get(route('app.dashboard'));
+
+        $dashResponse->assertOk();
+        $dashResponse->assertSee('Dasbor');
+        $dashResponse->assertSee('Keluar');
+        $dashResponse->assertSee('Pengguna');
+        $dashResponse->assertSee(route('locale.switch', 'en'));
+        $dashResponse->assertSee(route('locale.switch', 'id'));
+
+        $userIndex = $this->actingAs($user)
+            ->withCookie('app_locale', 'id')
+            ->get(route('app.user.index'));
+
+        $userIndex->assertOk();
+        $userIndex->assertSee('Pengguna');
     }
 
     public function test_turnstile_blocks_login_when_verification_fails(): void

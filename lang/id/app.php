@@ -1,0 +1,71 @@
+<?php
+
+return [
+    'brand' => 'Voter Manager',
+    'menu' => [
+        'dashboard' => 'Dasbor',
+        'candidate' => 'Kandidat',
+        'voter' => 'Pemilih',
+        'user_management' => 'Manajemen Pengguna',
+        'user' => 'Pengguna',
+        'role' => 'Peran',
+    ],
+    'topbar' => [
+        'logout' => 'Keluar',
+        'logout_title' => 'Ingin Keluar?',
+        'logout_body' => 'Pilih "Keluar" di bawah ini jika Anda siap mengakhiri sesi saat ini.',
+        'cancel' => 'Batal',
+    ],
+    'actions' => [
+        'edit' => 'Ubah',
+        'show' => 'Detail',
+        'delete' => 'Hapus',
+        'clear' => 'Batal Pilih',
+        'selected' => 'dipilih',
+        'delete_selected' => 'Hapus Terpilih',
+        'confirm_bulk_title' => 'Konfirmasi Hapus Massal',
+        'confirm_bulk_body' => 'Apakah Anda yakin ingin menghapus :count :entity yang dipilih? Tindakan ini tidak dapat dibatalkan.',
+    ],
+    'entities' => [
+        'users' => 'pengguna',
+        'voters' => 'pemilih',
+        'candidates' => 'kandidat',
+    ],
+    'dashboard' => [
+        'title' => 'Dasbor',
+    ],
+    'user' => [
+        'title' => 'Pengguna',
+        'add' => 'Tambah Pengguna',
+        'col_name' => 'Nama / Email',
+        'col_role' => 'Peran',
+        'col_action' => 'Aksi',
+    ],
+    'voter' => [
+        'title' => 'Pemilih',
+        'add' => 'Tambah Pemilih',
+        'col_name' => 'Nama',
+        'col_email' => 'Email',
+        'col_action' => 'Aksi',
+    ],
+    'candidate' => [
+        'title' => 'Kandidat',
+        'add' => 'Tambah Kandidat',
+        'col_name' => 'Nama',
+        'col_image' => 'Foto',
+        'col_chairman' => 'Ketua',
+        'col_vice_chairman' => 'Wakil Ketua',
+        'col_vision' => 'Visi',
+        'col_mission' => 'Misi',
+        'col_sort_order' => 'Urutan',
+        'col_action' => 'Aksi',
+    ],
+    'role' => [
+        'title' => 'Peran',
+        'add' => 'Tambah Peran',
+        'col_name' => 'Nama',
+        'col_permission' => 'Izin',
+        'col_action' => 'Aksi',
+        'permission_suffix' => 'Izin',
+    ],
+];

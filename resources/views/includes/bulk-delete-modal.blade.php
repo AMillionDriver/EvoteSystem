@@ -3,21 +3,24 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="bulkDeleteModalLabel">Confirm Bulk Delete</h5>
+                <h5 class="modal-title" id="bulkDeleteModalLabel">{{ __('app.actions.confirm_bulk_title') }}</h5>
                 <button class="close" type="button" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                Are you sure you want to delete <strong id="bulkDeleteModalCount">0</strong> selected {{ $entityLabel ?? 'item(s)' }}? This action cannot be undone.
+                {!! __('app.actions.confirm_bulk_body', [
+                    'count' => '<strong id="bulkDeleteModalCount">0</strong>',
+                    'entity' => e($entityLabel ?? 'item(s)'),
+                ]) !!}
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">{{ __('app.topbar.cancel') }}</button>
                 <form id="bulkDeleteForm" action="{{ $action }}" method="POST">
                     @csrf
                     @method('DELETE')
                     <div id="bulkDeleteInputs"></div>
-                    <button type="submit" class="btn btn-danger">Delete Selected</button>
+                    <button type="submit" class="btn btn-danger">{{ __('app.actions.delete_selected') }}</button>
                 </form>
             </div>
         </div>

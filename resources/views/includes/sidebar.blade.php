@@ -15,7 +15,7 @@
         <li class="nav-item {{ request()->is('app/dashboard') ? 'active' : '' }}">
             <a class="nav-link" href="{{ route('app.dashboard') }}">
                 <i class="fas fa-fw fa-tachometer-alt"></i>
-                <span>Dashboard</span></a>
+                <span>{{ __('app.menu.dashboard') }}</span></a>
         </li>
     @endcan
 
@@ -23,7 +23,7 @@
         <li class="nav-item {{ request()->is('app/candidate*') ? 'active' : '' }}">
             <a class="nav-link" href="{{ route('app.candidate.index') }}">
                 <i class="fas fa-fw fa-user"></i>
-                <span>Candidate</span></a>
+                <span>{{ __('app.menu.candidate') }}</span></a>
         </li>
     @endcan
 
@@ -31,7 +31,7 @@
         <li class="nav-item {{ request()->is('app/voter*') ? 'active' : '' }}">
             <a class="nav-link" href="{{ route('app.voter.index') }}">
                 <i class="fas fa-fw fa-users"></i>
-                <span>Voter</span></a>
+                <span>{{ __('app.menu.voter') }}</span></a>
         </li>
     @endcan
 
@@ -40,7 +40,7 @@
             <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseUserManagement"
                 aria-expanded="true" aria-controls="collapseUserManagement">
                 <i class="fas fa-fw fa-users"></i>
-                <span>User Management</span>
+                <span>{{ __('app.menu.user_management') }}</span>
             </a>
             <div id="collapseUserManagement"
                 class="collapse {{ request()->is('app/user*') || request()->is('app/role*') ? 'show' : '' }}"
@@ -48,11 +48,11 @@
                 <div class="bg-white py-2 collapse-inner rounded">
                     @can('user-view')
                         <a class="collapse-item {{ request()->is('app/user*') ? 'active' : '' }}"
-                            href="{{ route('app.user.index') }}">User</a>
+                            href="{{ route('app.user.index') }}">{{ __('app.menu.user') }}</a>
                     @endcan
                     @can('role-view')
                         <a class="collapse-item {{ request()->is('app/role*') ? 'active' : '' }}"
-                            href="{{ route('app.role.index') }}">Role</a>
+                            href="{{ route('app.role.index') }}">{{ __('app.menu.role') }}</a>
                     @endcan
                 </div>
             </div>

@@ -12,11 +12,13 @@ class SetLocale
     private const SUPPORTED = ['en', 'id'];
 
     /**
-     * Apply the user's selected locale from session when supported.
+     * Apply the user's selected locale from session or persistent cookie.
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $request->session()->get('locale', config('app.locale'));
+        $locale = $request->session()->get('locale')
+            ?? $request->cookie('app_locale')
+            ?? config('app.locale');
 
         if (in_array($locale, self::SUPPORTED, true)) {
             App::setLocale($locale);

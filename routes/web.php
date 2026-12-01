@@ -30,6 +30,17 @@ Route::group(['prefix' => 'app', 'as' => 'app.', 'middleware' => 'auth'], functi
 Route::get('/locale/{locale}', function (string $locale) {
     if (in_array($locale, ['en', 'id'], true)) {
         session(['locale' => $locale]);
+        cookie()->queue(cookie(
+            'app_locale',
+            $locale,
+            60 * 24 * 365,
+            '/',
+            null,
+            config('session.secure'),
+            true,
+            false,
+            config('session.same_site', 'strict')
+        ));
     }
 
     return back();
