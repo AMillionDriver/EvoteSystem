@@ -114,13 +114,17 @@ class LogSystemActivity
         }
 
         return match (true) {
-            $status >= 500 => ['error', 'error', 'Application / Server error'],
-            $status === 403 => ['security', 'warning', 'Permission / Access denied'],
-            $status === 419 => ['security', 'warning', 'CSRF token mismatch'],
-            $status === 429 => ['security', 'warning', 'Rate limit exceeded'],
-            $status === 401 => ['security', 'warning', 'Unauthorized access'],
-            $status === 405 => ['security', 'warning', 'Method not allowed'],
-            $status === 404 => ['access', 'warning', 'Route not found'],
+            $status >= 500 => ['server_error', 'error', 'Server Error'],
+            in_array($status, [401, 403, 419, 429], true) => ['security', 'warning', match ($status) {
+                401 => 'Unauthorized access',
+                403 => 'Permission / Access denied',
+                419 => 'CSRF token mismatch',
+                429 => 'Rate limit exceeded',
+            }],
+            $status === 405 => ['client_error', 'warning', 'Method not allowed'],
+            $status === 404 => ['client_error', 'warning', 'Route not found'],
+            $status >= 400 => ['client_error', 'warning', 'Client Error'],
+            $status >= 300 => ['redirect', 'info', 'Redirect'],
             default => ['access', 'info', 'OK'],
         };
     }

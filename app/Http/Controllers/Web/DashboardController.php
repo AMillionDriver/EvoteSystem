@@ -170,12 +170,26 @@ class DashboardController extends Controller
     private function buildSystemLogsPayload(string $filter = 'all'): array
     {
         $totalRequests = SystemLog::count();
+        $redirectCount = SystemLog::where(function ($q) {
+            $q->where('category', 'redirect')
+                ->orWhereBetween('status_code', [300, 399]);
+        })->count();
+        $clientErrorCount = SystemLog::where(function ($q) {
+            $q->where('category', 'client_error')
+                ->orWhere(function ($sub) {
+                    $sub->whereBetween('status_code', [400, 499])
+                        ->whereNotIn('status_code', [401, 403, 419, 429]);
+                });
+        })->count();
         $blockedCount = SystemLog::where(function ($q) {
             $q->whereIn('status_code', [401, 403, 419, 429])
                 ->orWhere('cf_status', 'Turnstile-Blocked')
                 ->orWhere('category', 'security');
         })->count();
-        $errorCount = SystemLog::where('status_code', '>=', 500)->count();
+        $errorCount = SystemLog::where(function ($q) {
+            $q->where('category', 'server_error')
+                ->orWhere('status_code', '>=', 500);
+        })->count();
 
         $query = SystemLog::latest('created_at')->limit(100);
 
@@ -185,8 +199,24 @@ class DashboardController extends Controller
                     ->orWhereIn('status_code', [401, 403, 419, 429])
                     ->orWhere('cf_status', 'Turnstile-Blocked');
             });
-        } elseif ($filter === 'error') {
-            $query->where('status_code', '>=', 500);
+        } elseif ($filter === 'server_error') {
+            $query->where(function ($q) {
+                $q->where('category', 'server_error')
+                    ->orWhere('status_code', '>=', 500);
+            });
+        } elseif ($filter === 'client_error') {
+            $query->where(function ($q) {
+                $q->where('category', 'client_error')
+                    ->orWhere(function ($sub) {
+                        $sub->whereBetween('status_code', [400, 499])
+                            ->whereNotIn('status_code', [401, 403, 419, 429]);
+                    });
+            });
+        } elseif ($filter === 'redirect') {
+            $query->where(function ($q) {
+                $q->where('category', 'redirect')
+                    ->orWhereBetween('status_code', [300, 399]);
+            });
         } elseif ($filter === 'access') {
             $query->where('category', 'access');
         } elseif ($filter === 'auth') {
@@ -216,6 +246,8 @@ class DashboardController extends Controller
         return [
             'stats' => [
                 'total_requests' => $totalRequests,
+                'redirects' => $redirectCount,
+                'client_errors' => $clientErrorCount,
                 'blocked' => $blockedCount,
                 'errors' => $errorCount,
             ],

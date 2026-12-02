@@ -146,7 +146,7 @@ class DashboardTest extends TestCase
         $this->actingAs($this->admin)
             ->getJson(route('app.dashboard.system-logs', ['filter' => 'security']))
             ->assertOk()
-            ->assertJsonStructure(['stats' => ['total_requests', 'blocked', 'errors'], 'logs']);
+            ->assertJsonStructure(['stats' => ['total_requests', 'redirects', 'client_errors', 'blocked', 'errors'], 'logs']);
 
         $this->actingAs($this->voterUser)
             ->getJson(route('app.dashboard.system-logs'))

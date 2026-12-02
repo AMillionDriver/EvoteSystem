@@ -299,39 +299,59 @@
                             <h6 class="m-0 font-weight-bold text-primary mr-2">
                                 {{ __('app.dashboard.sysmon_title') }}
                             </h6>
-                            <span class="badge badge-danger">{{ __('app.dashboard.sysmon_live') }}</span>
+                            <span class="badge badge-danger mr-2">{{ __('app.dashboard.sysmon_live') }}</span>
+                            <span class="badge badge-light border text-muted">
+                                {{ __('app.dashboard.sysmon_total_requests') }}:
+                                <strong id="sysmonTotalCount">{{ number_format($systemLogPayload['stats']['total_requests'] ?? 0) }}</strong>
+                            </span>
                         </div>
-                        <div class="btn-group btn-group-sm" role="group" aria-label="System log filter">
+                        <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="System log filter">
                             <button type="button" class="btn btn-primary sysmon-filter-btn" data-filter="all">
                                 {{ __('app.dashboard.sysmon_filter_all') }}
                             </button>
-                            <button type="button" class="btn btn-outline-secondary sysmon-filter-btn" data-filter="access">
-                                {{ __('app.dashboard.sysmon_filter_access') }}
+                            <button type="button" class="btn btn-outline-secondary sysmon-filter-btn" data-filter="redirect">
+                                {{ __('app.dashboard.sysmon_filter_redirect') }}
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary sysmon-filter-btn" data-filter="client_error">
+                                {{ __('app.dashboard.sysmon_filter_client_error') }}
                             </button>
                             <button type="button" class="btn btn-outline-secondary sysmon-filter-btn" data-filter="security">
                                 {{ __('app.dashboard.sysmon_filter_security') }}
                             </button>
-                            <button type="button" class="btn btn-outline-secondary sysmon-filter-btn" data-filter="error">
+                            <button type="button" class="btn btn-outline-secondary sysmon-filter-btn" data-filter="server_error">
                                 {{ __('app.dashboard.sysmon_filter_error') }}
                             </button>
                         </div>
                     </div>
                     <div class="card-body">
                         <div class="row mb-3">
-                            <div class="col-md-4 mb-2 mb-md-0">
+                            <div class="col-md-3 col-sm-6 mb-2 mb-md-0">
                                 <div class="border rounded p-3 d-flex justify-content-between align-items-center">
                                     <div>
-                                        <div class="text-xs font-weight-bold text-uppercase text-primary">
-                                            {{ __('app.dashboard.sysmon_total_requests') }}
+                                        <div class="text-xs font-weight-bold text-uppercase text-info">
+                                            {{ __('app.dashboard.sysmon_redirects') }}
                                         </div>
-                                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="sysmonTotalCount">
-                                            {{ number_format($systemLogPayload['stats']['total_requests'] ?? 0) }}
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="sysmonRedirectCount">
+                                            {{ number_format($systemLogPayload['stats']['redirects'] ?? 0) }}
                                         </div>
                                     </div>
-                                    <i class="fas fa-stream fa-lg text-gray-300"></i>
+                                    <i class="fas fa-directions fa-lg text-gray-300"></i>
                                 </div>
                             </div>
-                            <div class="col-md-4 mb-2 mb-md-0">
+                            <div class="col-md-3 col-sm-6 mb-2 mb-md-0">
+                                <div class="border rounded p-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="text-xs font-weight-bold text-uppercase text-secondary">
+                                            {{ __('app.dashboard.sysmon_client_errors') }}
+                                        </div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="sysmonClientErrorCount">
+                                            {{ number_format($systemLogPayload['stats']['client_errors'] ?? 0) }}
+                                        </div>
+                                    </div>
+                                    <i class="fas fa-ban fa-lg text-gray-300"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-6 mb-2 mb-md-0">
                                 <div class="border rounded p-3 d-flex justify-content-between align-items-center">
                                     <div>
                                         <div class="text-xs font-weight-bold text-uppercase text-warning">
@@ -344,7 +364,7 @@
                                     <i class="fas fa-shield-alt fa-lg text-gray-300"></i>
                                 </div>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3 col-sm-6">
                                 <div class="border rounded p-3 d-flex justify-content-between align-items-center">
                                     <div>
                                         <div class="text-xs font-weight-bold text-uppercase text-danger">
@@ -379,6 +399,7 @@
                                                 $sysLog['status_code'] >= 500 => 'badge-danger',
                                                 in_array($sysLog['status_code'], [401, 403, 419, 429], true) => 'badge-warning',
                                                 $sysLog['status_code'] >= 400 => 'badge-secondary',
+                                                $sysLog['status_code'] >= 300 => 'badge-info',
                                                 default => 'badge-success',
                                             };
                                             $cfBadge = str_contains($sysLog['cf_status'], 'Blocked') ? 'badge-danger' : (str_contains($sysLog['cf_status'], 'Verified') || str_contains($sysLog['cf_status'], 'Proxied') ? 'badge-info' : 'badge-light border');
@@ -610,6 +631,7 @@
                     if (code >= 500) return 'badge-danger';
                     if ([401, 403, 419, 429].includes(code)) return 'badge-warning';
                     if (code >= 400) return 'badge-secondary';
+                    if (code >= 300) return 'badge-info';
                     return 'badge-success';
                 }
 
@@ -623,6 +645,8 @@
                     $.getJSON(sysmonUrl + '?filter=' + encodeURIComponent(activeSysmonFilter), function(res) {
                         if (res.stats) {
                             $('#sysmonTotalCount').text(Number(res.stats.total_requests || 0).toLocaleString());
+                            $('#sysmonRedirectCount').text(Number(res.stats.redirects || 0).toLocaleString());
+                            $('#sysmonClientErrorCount').text(Number(res.stats.client_errors || 0).toLocaleString());
                             $('#sysmonBlockedCount').text(Number(res.stats.blocked || 0).toLocaleString());
                             $('#sysmonErrorCount').text(Number(res.stats.errors || 0).toLocaleString());
                         }
