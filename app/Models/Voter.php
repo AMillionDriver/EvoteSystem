@@ -12,10 +12,25 @@ class Voter extends Model
     protected $fillable = [
         'user_id',
         'name',
+        'has_voted',
+        'voted_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'has_voted' => 'boolean',
+            'voted_at' => 'datetime',
+        ];
+    }
 
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function voteLog()
+    {
+        return $this->hasOne(VoteLog::class);
     }
 }

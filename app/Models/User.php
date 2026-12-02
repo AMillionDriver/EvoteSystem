@@ -49,4 +49,9 @@ class User extends Authenticatable
     {
         return $this->hasOne(Voter::class);
     }
+
+    public function adminActivityLogs()
+    {
+        return $this->hasMany(AdminActivityLog::class);
+    }
 }

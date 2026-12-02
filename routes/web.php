@@ -14,6 +14,11 @@ Route::get('/', function () {
 
 Route::group(['prefix' => 'app', 'as' => 'app.', 'middleware' => 'auth'], function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/presence', [DashboardController::class, 'presence'])->name('dashboard.presence');
+    Route::get('/dashboard/system-logs', [DashboardController::class, 'systemLogs'])->name('dashboard.system-logs');
+    Route::get('/dashboard/admin-logs/{user}', [DashboardController::class, 'adminLogs'])
+        ->whereNumber('user')
+        ->name('dashboard.admin-logs');
 
     Route::delete('candidate/bulk-destroy', [CandidateController::class, 'bulkDestroy'])->name('candidate.bulk-destroy');
     Route::resource('candidate', CandidateController::class)->whereNumber('candidate');

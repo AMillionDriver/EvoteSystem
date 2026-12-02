@@ -17,19 +17,34 @@ class LoginController extends Controller
 
     public function store(LoginStoreRequest $request)
     {
-        if (config('services.turnstile.enabled') && ! $this->verifyTurnstile($request)) {
-            return redirect()->back()
-                ->withInput($request->only('email', 'remember'))
-                ->withErrors(['cf-turnstile-response' => __('auth_ui.turnstile_failed')]);
+        $request->attributes->set('attempted_email', (string) $request->input('email'));
+
+        if (config('services.turnstile.enabled')) {
+            if (! $this->verifyTurnstile($request)) {
+                $request->attributes->set('security_category', 'security');
+                $request->attributes->set('security_reason', 'Turnstile bot verification failed');
+                $request->attributes->set('cf_status', 'Turnstile-Blocked');
+
+                return redirect()->back()
+                    ->withInput($request->only('email', 'remember'))
+                    ->withErrors(['cf-turnstile-response' => __('auth_ui.turnstile_failed')]);
+            }
+
+            $request->attributes->set('cf_status', 'Turnstile-Verified');
         }
 
         $credentials = $request->only('email', 'password');
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+            $request->attributes->set('security_category', 'auth');
+            $request->attributes->set('security_reason', 'Login successful');
 
             return redirect()->intended(route('app.dashboard'));
         }
+
+        $request->attributes->set('security_category', 'auth');
+        $request->attributes->set('security_reason', 'Invalid credentials');
 
         return redirect()->back()
             ->withInput($request->only('email', 'remember'))

@@ -1,0 +1,20 @@
+@media (min-width: 768px) {
+    #accordionSidebar.sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        flex-shrink: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        width: 14rem !important;
+    }
+
+    #accordionSidebar.sidebar.toggled {
+        width: 6.5rem !important;
+        overflow-x: visible;
+    }
+
+    #content-wrapper {
+        min-width: 0;
+    }
+}

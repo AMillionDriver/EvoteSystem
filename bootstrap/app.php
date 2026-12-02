@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Middleware\LogSystemActivity;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\TrackAdminActivity;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,8 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustProxies(at: '*');
+        $middleware->append(LogSystemActivity::class);
         $middleware->web(append: [
             SetLocale::class,
+            TrackAdminActivity::class,
             SecurityHeaders::class,
         ]);
         $middleware->alias([
